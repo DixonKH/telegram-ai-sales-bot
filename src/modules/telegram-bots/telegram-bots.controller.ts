@@ -26,6 +26,6 @@ export class TelegramBotsController {
   @Roles('ADMIN')
   @Delete(':botId')
   async remove(@Request() req: any, @Param('botId') botId: string) {
-    return this.telegramBotsService.remove(req.user.id, botId);
+    return this.telegramBotsService.remove(req.user, botId);
   }
 }

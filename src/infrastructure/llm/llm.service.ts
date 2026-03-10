@@ -27,7 +27,7 @@ export class LlmService {
       messages.push({ role: 'user', content: prompt });
 
       const response = await this.client.chat.completions.create({
-        model: this.configService.get<string>('OPENAI_MODEL') || 'gpt-3.5-turbo',
+        model: this.configService.get<string>('OPENAI_MODEL') || 'gpt-4o-mini',
         messages,
         temperature,
       });

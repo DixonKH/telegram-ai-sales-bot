@@ -27,13 +27,19 @@ export class TelegramBotsService {
 
   async findAllByOwner(ownerId: string) {
     // 2. Returns only bots where ownerId = current user.id
-    return this.prisma.telegramBot.findMany({
+    const bots = await this.prisma.telegramBot.findMany({
       where: { ownerId },
       orderBy: { createdAt: 'desc' },
     });
+
+    if (bots.length === 0) {
+      throw new NotFoundException('No bots found');
+    }
+
+    return bots;
   }
 
-  async remove(ownerId: string, botId: string) {
+  async remove(currentUser: any, botId: string) {
     // 3. Only owner can delete. First, assert existence and ownership.
     const bot = await this.prisma.telegramBot.findUnique({
       where: { id: botId },
@@ -43,9 +49,16 @@ export class TelegramBotsService {
       throw new NotFoundException(`Bot with ID ${botId} not found`);
     }
 
-    if (bot.ownerId !== ownerId) {
+    if (currentUser.role === 'ADMIN') {
+      return this.prisma.telegramBot.delete({
+       where: { id: botId },
+       });
+    }
+
+    if (bot.ownerId !== currentUser.id) {
       throw new ForbiddenException('You are not allowed to delete this bot');
     }
+
 
     // Pass verification, delete safely
     return this.prisma.telegramBot.delete({

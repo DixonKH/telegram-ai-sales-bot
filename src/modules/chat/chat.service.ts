@@ -15,14 +15,31 @@ export class ChatService {
     if (!bot) throw new NotFoundException('Bot not found');
     if (bot.ownerId !== userId) throw new ForbiddenException('Access denied');
 
+    // 2️⃣ TelegramUser topish yoki yaratish (TEST uchun ownerni customer sifatida ishlatyapmiz)
+    let telegramUser = await this.prisma.telegramUser.findFirst({
+      where: {
+        botId,
+        telegramId: userId,
+      },
+    });
+
+    if (!telegramUser) {
+      telegramUser = await this.prisma.telegramUser.create({
+        data: {
+          botId,
+          telegramId: userId,
+        },
+      });
+    }
+
     // 2. Upsert conversation (botId + userId)
     const conversation = await this.prisma.conversation.upsert({
       where: {
-        botId_customerId: { botId, customerId: userId },
+        botId_customerId: { botId, customerId: telegramUser.id },
       },
       create: {
         botId,
-        customerId: userId,
+        customerId: telegramUser.id,
         messages: { create: [] },
       },
       update: {},
